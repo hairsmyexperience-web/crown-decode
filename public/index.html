@@ -1023,10 +1023,18 @@
       ctx.fillText(flags === 0 ? 'No major red flags' : 'Red flags found: ' + flags, cx, y);
       y += 44;
 
+      const quoteText = f.msAprilSays || '';
+      const avail = 1160 - y;
+      let qFont = 31, qLH = 44, qTop = 96, qPad = 86;
       ctx.font = "italic 31px 'PT Serif'";
-      const quote = cardWrap(ctx, f.msAprilSays || '', 800, 4);
-      const panelH = 86 + quote.length * 44;
-      const panelY = Math.min(y, 1160 - panelH);
+      let quote = cardWrap(ctx, quoteText, 800, Math.max(3, Math.floor((avail - qPad) / qLH)));
+      if (quote.length && quote[quote.length - 1].endsWith('...')) {
+        qFont = 26; qLH = 36; qTop = 88; qPad = 78;
+        ctx.font = "italic 26px 'PT Serif'";
+        quote = cardWrap(ctx, quoteText, 830, Math.max(4, Math.floor((avail - qPad) / qLH)));
+      }
+      const panelH = qPad + quote.length * qLH;
+      const panelY = y;
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(90, panelY, 900, panelH, 14); else ctx.rect(90, panelY, 900, panelH);
       ctx.fillStyle = '#ffffff'; ctx.fill();
@@ -1034,8 +1042,8 @@
       ctx.fillStyle = '#C19A69'; ctx.fillRect(90, panelY, 8, panelH);
       ctx.fillStyle = '#800020'; ctx.font = "700 28px 'PT Serif'";
       ctx.fillText('MS. APRIL SAYS', cx, panelY + 48);
-      ctx.fillStyle = '#241f1c'; ctx.font = "italic 31px 'PT Serif'";
-      quote.forEach((line, i) => ctx.fillText(line, cx, panelY + 96 + i * 44));
+      ctx.fillStyle = '#241f1c'; ctx.font = "italic " + qFont + "px 'PT Serif'";
+      quote.forEach((line, i) => ctx.fillText(line, cx, panelY + qTop + i * qLH));
 
       ctx.fillStyle = '#800020'; ctx.fillRect(33, 1192, W - 66, H - 33 - 1192);
       ctx.fillStyle = '#EFE6D9'; ctx.font = "700 38px 'PT Serif'";
