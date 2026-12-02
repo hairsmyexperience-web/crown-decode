@@ -223,7 +223,7 @@ Rules:
 - putItBack = true ONLY if: drying alcohols are high on list with no conditioning counterbalance, OR DMDM Hydantoin is present, OR product claims moisture but has no water/oil/butter in first 3 ingredients
 - Fatty alcohols (Cetyl, Cetearyl, Behenyl) are NOT drying: list them in softening only, never in dryingAlcohols
 - Emulsifiers keep water and oil mixed together. Examples: Ceteareth-20, Ceteareth-25, Polysorbate 20, Polysorbate 80, PEG-40 Hydrogenated Castor Oil, Emulsifying Wax, Glyceryl Stearate, PEG-100 Stearate. List them in emulsifiers. Fatty alcohols still go in softening, not emulsifiers
-- Every ingredient in pass1.top5 must appear in at least one pass2 category, except water (Aqua), which goes in moisture
+- Every ingredient in pass1.top5 must appear in at least one pass2 category
    - Aloe (Aloe Barbadensis Leaf Juice, aloe juice, aloe gel) is moisture: list it in moisture only, never in slip
 - Always populate all fields: never omit a key`;
 
