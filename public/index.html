@@ -37,35 +37,40 @@
   <meta name="twitter:description" content="Enter the ingredient list from any hair product, and Crown Decode™ tells you what is in it in plain language, so you can decide whether it belongs on your hair."/>
   <meta name="twitter:image" content="https://decode.studiohme.com/crown-decode-preview.png"/>
   <meta name="twitter:image:alt" content="Crown Decode™: Know What’s Really in Your Hair Products. A hair product bottle with a magnifying glass over the ingredient list."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    button, input, textarea { font-family: inherit; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #fafaf8; color: #1a1a1a;
+      font-family: 'PT Serif', Georgia, serif;
+      background: #F6F3EC; color: #1a1a1a;
       padding: 1.5rem 1rem 3rem;
     }
     .wrap { max-width: 620px; margin: 0 auto; }
-    h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
-    .sub { font-size: 13px; color: #666; margin-bottom: 1.25rem; line-height: 1.5; }
+    h1 { font-family: 'Playfair Display', Georgia, serif; font-size: 30px; font-weight: 700; color: #800020; margin-bottom: 6px; }
+    .sub { font-size: 13px; color: #6e6257; margin-bottom: 10px; line-height: 1.5; }
+    .brand-rule { width: 48px; height: 3px; background: #C19A69; border-radius: 2px; margin: 0 0 18px; }
 
     /* Product type selector */
     .product-select-label {
       font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
-      color: #868e96; margin-bottom: 8px; display: block;
+      color: #8c7866; margin-bottom: 8px; display: block;
     }
     .product-grid {
       display: grid; grid-template-columns: 1fr 1fr;
       gap: 8px; margin-bottom: 16px;
     }
     .product-btn {
-      padding: 10px 12px; border: 1.5px solid #ddd; border-radius: 8px;
+      padding: 10px 12px; border: 1.5px solid #d8c9b3; border-radius: 8px;
       background: #fff; font-size: 13px; cursor: pointer;
-      text-align: left; color: #495057; transition: all 0.15s;
+      text-align: left; color: #574e45; transition: all 0.15s;
       line-height: 1.4;
     }
-    .product-btn:hover { border-color: #999; }
+    .product-btn:hover { border-color: #C19A69; }
     .product-btn.selected {
-      border-color: #1a1a1a; background: #1a1a1a;
+      border-color: #800020; background: #800020;
       color: #fff; font-weight: 500;
     }
     .product-btn .btn-icon { font-size: 16px; display: block; margin-bottom: 3px; }
@@ -73,17 +78,17 @@
     /* Input tabs */
     .input-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
     .tab-btn {
-      flex: 1; padding: 10px; border: 1.5px solid #ddd; border-radius: 8px;
+      flex: 1; padding: 10px; border: 1.5px solid #d8c9b3; border-radius: 8px;
       background: #fff; font-size: 13px; cursor: pointer; font-weight: 500;
-      color: #666; transition: all 0.15s;
+      color: #6e6257; transition: all 0.15s;
     }
-    .tab-btn.active { border-color: #1a1a1a; color: #1a1a1a; background: #f8f9fa; }
+    .tab-btn.active { border-color: #800020; color: #800020; background: #f7efe3; }
 
     /* Photo tips */
     .photo-tips {
-      background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px;
+      background: #f7f2e9; border: 1px solid #e4d9c6; border-radius: 8px;
       padding: 10px 12px; margin-bottom: 10px; font-size: 12px;
-      color: #495057; line-height: 1.6;
+      color: #574e45; line-height: 1.6;
     }
     .photo-tips strong { display: block; margin-bottom: 4px; color: #1a1a1a; font-size: 11px; letter-spacing: 0.05em; }
 
@@ -91,14 +96,14 @@
     .camera-section { display: none; }
     .camera-section.visible { display: block; }
     .upload-area {
-      border: 2px dashed #ddd; border-radius: 10px; padding: 2rem 1rem;
+      border: 2px dashed #d8c9b3; border-radius: 10px; padding: 2rem 1rem;
       text-align: center; cursor: pointer; background: #fff;
       transition: border-color 0.15s;
     }
-    .upload-area:hover { border-color: #999; }
+    .upload-area:hover { border-color: #C19A69; }
     .upload-icon { font-size: 2rem; margin-bottom: 8px; }
     .upload-label { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
-    .upload-hint { font-size: 12px; color: #868e96; }
+    .upload-hint { font-size: 12px; color: #8c7866; }
     #imageInput { display: none; }
 
     /* Multi-photo strip */
@@ -109,12 +114,12 @@
     .photo-strip.visible { display: grid; }
     .thumb {
       position: relative; aspect-ratio: 3 / 4; border-radius: 8px;
-      overflow: hidden; border: 1px solid #dee2e6; background: #f1f3f5;
+      overflow: hidden; border: 1px solid #e4d9c6; background: #f1ebdf;
     }
     .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .thumb-num {
       position: absolute; left: 4px; top: 4px;
-      background: rgba(26,26,26,0.8); color: #fff;
+      background: rgba(128,0,32,0.85); color: #fff;
       font-size: 10px; font-weight: 600; border-radius: 10px; padding: 2px 6px;
     }
     .thumb-remove {
@@ -122,16 +127,16 @@
       margin: 0; padding: 0; border-radius: 50%;
       background: rgba(255,255,255,0.92); color: #1a1a1a;
       font-size: 14px; line-height: 24px; text-align: center;
-      border: 1px solid #dee2e6;
+      border: 1px solid #e4d9c6;
     }
     .thumb-add {
-      aspect-ratio: 3 / 4; border: 2px dashed #ddd; border-radius: 8px;
+      aspect-ratio: 3 / 4; border: 2px dashed #d8c9b3; border-radius: 8px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 4px; margin: 0; padding: 6px; background: #fff; color: #495057;
+      gap: 4px; margin: 0; padding: 6px; background: #fff; color: #574e45;
       font-size: 11px; font-weight: 500; line-height: 1.3; text-align: center;
     }
     .thumb-add span { font-size: 20px; line-height: 1; }
-    .photo-count { font-size: 12px; color: #868e96; margin-top: 8px; line-height: 1.5; }
+    .photo-count { font-size: 12px; color: #8c7866; margin-top: 8px; line-height: 1.5; }
 
     /* Readability feedback */
     .read-status { margin-top: 12px; border-radius: 8px; padding: 12px 14px; display: none; }
@@ -152,39 +157,39 @@
     .read-status-body li { margin-bottom: 3px; }
 
     .extracted-box { margin-top: 12px; display: none; }
-    .extracted-label { font-size: 11px; font-weight: 600; color: #868e96; letter-spacing: 0.05em; margin-bottom: 6px; }
+    .extracted-label { font-size: 11px; font-weight: 600; color: #8c7866; letter-spacing: 0.05em; margin-bottom: 6px; }
     .extracted-text {
-      width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px;
+      width: 100%; padding: 10px 12px; border: 1px solid #d8c9b3; border-radius: 8px;
       font-size: 12px; font-family: inherit; resize: vertical; min-height: 80px;
-      background: #f8f9fa; color: #1a1a1a;
+      background: #f7f2e9; color: #1a1a1a;
     }
 
     /* Manual section */
     .manual-section { display: none; }
     .manual-section.visible { display: block; }
     textarea {
-      width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;
+      width: 100%; padding: 12px; border: 1px solid #d8c9b3; border-radius: 8px;
       font-size: 13px; font-family: inherit; resize: vertical;
       background: #fff; min-height: 120px;
     }
-    textarea:focus, .extracted-text:focus { outline: 2px solid #1a1a1a; border-color: transparent; }
+    textarea:focus, .extracted-text:focus { outline: 2px solid #800020; border-color: transparent; }
 
     button {
       display: block; width: 100%; margin-top: 10px; padding: 12px;
-      background: #1a1a1a; color: #fff; border: none; border-radius: 8px;
+      background: #800020; color: #fff; border: none; border-radius: 8px;
       font-size: 14px; font-weight: 500; cursor: pointer;
     }
-    button:disabled { background: #999; cursor: not-allowed; }
+    button:disabled { background: #b9a9a0; cursor: not-allowed; }
     button.secondary {
-      background: transparent; color: #1a1a1a;
-      border: 1.5px solid #ddd; margin-top: 8px;
+      background: transparent; color: #800020;
+      border: 1.5px solid #C19A69; margin-top: 8px;
     }
 
     /* Loading */
     .loading {
       display: none; text-align: center; padding: 1.25rem;
-      color: #1a1a1a; font-size: 15px; font-weight: 500;
-      background: #fff9db; border: 1.5px solid #ffec99;
+      color: #800020; font-size: 15px; font-weight: 500;
+      background: #f7efe3; border: 1.5px solid #C19A69;
       border-radius: 10px; margin-top: 12px;
       animation: pulse 1.5s ease-in-out infinite;
     }
@@ -202,7 +207,7 @@
 
     /* Results */
     .card {
-      background: #fff; border: 1px solid #e8e8e8; border-radius: 10px;
+      background: #fff; border: 1px solid #e9dfd0; border-radius: 12px; box-shadow: 0 1px 4px rgba(128,0,32,0.05);
       padding: 1.25rem; margin-bottom: 10px;
     }
     .pass-label { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
@@ -211,29 +216,29 @@
       display: flex; align-items: center; justify-content: center;
       font-size: 11px; font-weight: 600; flex-shrink: 0;
     }
-    .pass-num.blue { background: #eff4ff; color: #3b5bdb; border: 1px solid #bac8ff; }
+    .pass-num.blue { background: #f9f1f1; color: #800020; border: 1px solid #ddbcbf; }
     .pass-num.green { background: #ebfbee; color: #2f9e44; border: 1px solid #b2f2bb; }
-    .pass-num.purple { background: #f3f0ff; color: #7048e8; border: 1px solid #d0bfff; }
+    .pass-num.purple { background: #f7efe3; color: #8a6a3f; border: 1px solid #ddc9a3; }
     .pass-num.amber { background: #fff9db; color: #e67700; border: 1px solid #ffec99; }
-    .pass-title { font-weight: 500; font-size: 14px; }
+    .pass-title { font-family: 'Playfair Display', Georgia, serif; font-weight: 600; font-size: 16px; }
     .tag {
       display: inline-block; padding: 3px 9px; border-radius: 10px;
       font-size: 12px; margin: 2px 3px 2px 0;
-      background: #f1f3f5; color: #495057; border: 1px solid #dee2e6;
+      background: #f4ede2; color: #5c5248; border: 1px solid #e3d8c6;
     }
-    .tag.blue { background: #eff4ff; color: #3b5bdb; border-color: #bac8ff; }
+    .tag.blue { background: #f9f1f1; color: #800020; border-color: #ddbcbf; }
     .tag.green { background: #ebfbee; color: #2f9e44; border-color: #b2f2bb; }
     .tag.amber { background: #fff9db; color: #e67700; border-color: #ffec99; }
     .tag.red { background: #fff5f5; color: #c92a2a; border-color: #ffc9c9; }
-    .tag.purple { background: #f3f0ff; color: #7048e8; border-color: #d0bfff; }
+    .tag.purple { background: #f7efe3; color: #8a6a3f; border-color: #ddc9a3; }
     .note {
       margin-top: 12px; padding: 10px 14px;
-      border-left: 2px solid #dee2e6; background: #f8f9fa;
-      font-size: 13px; color: #495057; line-height: 1.6;
+      border-left: 2px solid #C19A69; background: #F8F3EA;
+      font-size: 13px; color: #574e45; line-height: 1.6;
     }
     .section-label {
       font-size: 10px; font-weight: 600; letter-spacing: 0.06em;
-      color: #868e96; margin-bottom: 4px; margin-top: 10px;
+      color: #8c7866; margin-bottom: 4px; margin-top: 10px;
     }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
     .mini-card { padding: 10px 12px; border-radius: 8px; }
@@ -258,36 +263,36 @@
     .flag-name.red { color: #c92a2a; }
     .flag-name.amber { color: #e67700; }
     .flag-toggle { font-size: 11px; opacity: 0.7; flex-shrink: 0; margin-top: 2px; }
-    .flag-detail { padding: 12px 14px; background: #fff; border-top: 1px solid #f1f3f5; display: none; }
+    .flag-detail { padding: 12px 14px; background: #fff; border-top: 1px solid #f1ebdf; display: none; }
     .flag-detail.open { display: block; }
-    .detail-label { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; color: #868e96; margin-bottom: 3px; margin-top: 10px; }
+    .detail-label { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; color: #8c7866; margin-bottom: 3px; margin-top: 10px; }
     .detail-label:first-child { margin-top: 0; }
     .detail-text { font-size: 13px; line-height: 1.6; color: #1a1a1a; }
     .verdict-box {
       display: flex; justify-content: space-between; align-items: flex-start;
       margin-bottom: 14px; gap: 10px;
     }
-    .verdict-label { font-size: 11px; font-weight: 600; color: #868e96; letter-spacing: 0.04em; margin-bottom: 4px; }
-    .verdict-title { font-size: 16px; font-weight: 500; line-height: 1.4; }
+    .verdict-label { font-size: 11px; font-weight: 600; color: #8c7866; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .verdict-title { font-family: 'Playfair Display', Georgia, serif; font-size: 19px; font-weight: 600; line-height: 1.35; }
     .badge {
       flex-shrink: 0; padding: 6px 14px; border-radius: 8px;
       font-size: 12px; font-weight: 600; border: 1px solid;
     }
     .badge.green { background: #ebfbee; color: #2f9e44; border-color: #b2f2bb; }
     .badge.red { background: #fff5f5; color: #c92a2a; border-color: #ffc9c9; }
-    .ms-april-box { padding: 12px 14px; border-left: 2px solid #dee2e6; background: #f8f9fa; margin-top: 8px; }
-    .ms-april-label { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; color: #868e96; margin-bottom: 6px; }
+    .ms-april-box { padding: 12px 14px; border-left: 2px solid #C19A69; background: #F8F3EA; margin-top: 8px; }
+    .ms-april-label { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; color: #8c7866; margin-bottom: 6px; }
     .ms-april-text { font-size: 14px; line-height: 1.7; color: #1a1a1a; }
     .disclaimer {
       margin-top: 2rem; padding: 12px 16px;
-      background: #f1f3f5; border-radius: 8px; border: 1px solid #dee2e6;
-      font-size: 12px; color: #868e96; line-height: 1.5; text-align: center;
+      background: #EFE6D9; border-radius: 8px; border: 1px solid #e0d2bb;
+      font-size: 12px; color: #8c7866; line-height: 1.5; text-align: center;
     }
-    .disclaimer strong { color: #495057; }
+    .disclaimer strong { color: #574e45; }
     #results { display: none; }
     .perf-expectation {
-      font-size: 13px; color: #495057; line-height: 1.6;
-      padding: 6px 0; border-bottom: 0.5px solid #f1f3f5;
+      font-size: 13px; color: #574e45; line-height: 1.6;
+      padding: 6px 0; border-bottom: 0.5px solid #f1ebdf;
     }
     .perf-expectation:last-child { border-bottom: none; }
 
@@ -301,20 +306,21 @@
       background: #fff; border-radius: 12px; padding: 2rem 1.5rem;
       max-width: 460px; width: 100%; box-shadow: 0 8px 32px rgba(0,0,0,0.2);
     }
-    .email-gate-modal h2 { font-size: 20px; font-weight: 600; margin-bottom: 12px; line-height: 1.3; }
-    .email-gate-modal p { font-size: 14px; line-height: 1.6; color: #495057; margin-bottom: 14px; }
+    .email-gate-modal h2 { font-family: 'Playfair Display', Georgia, serif; color: #800020; font-size: 21px; font-weight: 700; margin-bottom: 12px; line-height: 1.3; }
+    .email-gate-modal p { font-size: 14px; line-height: 1.6; color: #574e45; margin-bottom: 14px; }
     .email-gate-modal input[type="email"] {
-      width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;
+      width: 100%; padding: 12px; border: 1px solid #d8c9b3; border-radius: 8px;
       font-size: 14px; font-family: inherit; margin-bottom: 8px;
     }
-    .email-gate-modal input[type="email"]:focus { outline: 2px solid #1a1a1a; border-color: transparent; }
-    .gate-fine-print { font-size: 11px; color: #868e96; margin-top: 8px; line-height: 1.5; }
+    .email-gate-modal input[type="email"]:focus { outline: 2px solid #800020; border-color: transparent; }
+    .gate-fine-print { font-size: 11px; color: #8c7866; margin-top: 8px; line-height: 1.5; }
   </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Crown Decode™</h1>
   <p class="sub">Analyze any hair product ingredient list. Take a photo of the label or paste the ingredients manually, and Ms. April's Three Pass Method does the rest.</p>
+  <div class="brand-rule"></div>
 
   <div id="inputArea">
     <!-- Step 1: Product Type -->
@@ -804,7 +810,7 @@
     const p1 = r.pass1 || {};
     const top5 = (p1.top5 || []).map((ing, i) =>
       `<span style="display:inline-flex;align-items:center;gap:3px;margin:2px 4px 2px 0">
-        <span style="font-size:10px;color:#3b5bdb;font-weight:600">${i+1}</span>${tag(ing)}
+        <span style="font-size:10px;color:#800020;font-weight:600">${i+1}</span>${tag(ing)}
       </span>`).join('');
     const mc = p1.moistureCheck || {};
     document.getElementById('pass1').innerHTML = `
@@ -814,7 +820,7 @@
       <div style="margin-bottom:10px">${top5}</div>
       ${tag(p1.dominantType || '', 'blue')}
       ${mc.pass !== undefined ? tag(mc.pass ? '✓ moisture source in top 3' : '⚠ no moisture source in top 3', mc.pass ? 'green' : 'amber') : ''}
-      ${mc.note ? `<p style="font-size:12px;color:#868e96;margin-top:6px">${mc.note}</p>` : ''}
+      ${mc.note ? `<p style="font-size:12px;color:#8c7866;margin-top:6px">${mc.note}</p>` : ''}
       <div class="note">${p1.verdict || ''}</div>`;
 
     // Pass 2
@@ -830,7 +836,7 @@
     ].map(([label, items]) => `
       <div style="margin-bottom:10px">
         <div class="section-label">${label}</div>
-        ${items && items.length > 0 ? items.map(i => tag(i, 'green')).join('') : '<span style="font-size:12px;color:#adb5bd;font-style:italic">none found</span>'}
+        ${items && items.length > 0 ? items.map(i => tag(i, 'green')).join('') : '<span style="font-size:12px;color:#b5a894;font-style:italic">none found</span>'}
       </div>`).join('');
     document.getElementById('pass2').innerHTML = `
       <div class="pass-label"><div class="pass-num green">2</div><span class="pass-title">The Function: what does it DO?</span></div>
@@ -870,19 +876,19 @@
         ${flagCount === 0 ? '<p style="font-size:13px;color:#2f9e44;margin-bottom:8px">No major red flags in this formula.</p>' : ''}
       </div>
       ${md.dustIngredients && md.dustIngredients.length > 0 ? `
-        <div style="padding:10px 12px;background:#f8f9fa;border-radius:8px;border:1px solid #dee2e6;margin-bottom:8px">
+        <div style="padding:10px 12px;background:#f7f2e9;border-radius:8px;border:1px solid #e4d9c6;margin-bottom:8px">
           <div class="section-label">MARKETING DUST CHECK</div>
-          ${md.preservative ? `<p style="font-size:12px;color:#495057;margin-bottom:5px">Preservative cutoff: <strong>${md.preservative}</strong></p>` : ''}
+          ${md.preservative ? `<p style="font-size:12px;color:#574e45;margin-bottom:5px">Preservative cutoff: <strong>${md.preservative}</strong></p>` : ''}
           <div style="margin-bottom:4px">${(md.dustIngredients || []).map(i => tag(i)).join('')}</div>
-          <p style="font-size:12px;color:#868e96;font-style:italic">${md.verdict || ''}</p>
+          <p style="font-size:12px;color:#8c7866;font-style:italic">${md.verdict || ''}</p>
         </div>` : ''}
       ${(si.waterSoluble?.length || si.nonSoluble?.length || si.evaporating?.length) ? `
-        <div style="padding:10px 12px;background:#f8f9fa;border-radius:8px;border:1px solid #dee2e6;margin-bottom:8px">
+        <div style="padding:10px 12px;background:#f7f2e9;border-radius:8px;border:1px solid #e4d9c6;margin-bottom:8px">
           <div class="section-label">SILICONE BREAKDOWN</div>
           ${si.waterSoluble?.length ? `<div style="margin-bottom:4px"><span style="font-size:11px;color:#2f9e44;margin-right:4px">water-soluble:</span>${si.waterSoluble.map(i => tag(i,'green')).join('')}</div>` : ''}
           ${si.nonSoluble?.length ? `<div style="margin-bottom:4px"><span style="font-size:11px;color:#e67700;margin-right:4px">non-soluble (clarifying required):</span>${si.nonSoluble.map(i => tag(i,'amber')).join('')}</div>` : ''}
-          ${si.evaporating?.length ? `<div style="margin-bottom:4px"><span style="font-size:11px;color:#868e96;margin-right:4px">evaporating (no concern):</span>${si.evaporating.map(i => tag(i)).join('')}</div>` : ''}
-          ${si.verdict ? `<p style="font-size:12px;color:#868e96;font-style:italic;margin-top:4px">${si.verdict}</p>` : ''}
+          ${si.evaporating?.length ? `<div style="margin-bottom:4px"><span style="font-size:11px;color:#8c7866;margin-right:4px">evaporating (no concern):</span>${si.evaporating.map(i => tag(i)).join('')}</div>` : ''}
+          ${si.verdict ? `<p style="font-size:12px;color:#8c7866;font-style:italic;margin-top:4px">${si.verdict}</p>` : ''}
         </div>` : ''}
       <div class="note">${p3.verdict || ''}</div>`;
 
@@ -906,7 +912,7 @@
           ${(f.watchOuts || []).map(w => `<div class="mc-item">! ${w}</div>`).join('')}
         </div>
       </div>
-      ${f.bestFor ? `<p style="font-size:12px;color:#868e96;margin-bottom:12px"><strong style="color:#1a1a1a">Best for: </strong>${f.bestFor}</p>` : ''}
+      ${f.bestFor ? `<p style="font-size:12px;color:#8c7866;margin-bottom:12px"><strong style="color:#1a1a1a">Best for: </strong>${f.bestFor}</p>` : ''}
       ${f.putItBack && f.putItBackReason ? `<div style="padding:10px 12px;background:#fff5f5;border-radius:8px;font-size:13px;color:#c92a2a;margin-bottom:12px;line-height:1.5">${f.putItBackReason}</div>` : ''}
       <div class="ms-april-box">
         <div class="ms-april-label">MS. APRIL SAYS</div>
