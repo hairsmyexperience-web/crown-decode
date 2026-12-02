@@ -420,6 +420,7 @@
     <div id="performance" class="card"></div>
     <div id="pass3" class="card"></div>
     <div id="final" class="card"></div>
+    <button id="saveResultsBtn" onclick="saveResults()">Save My Results as an Image 📸</button>
     <button class="secondary" onclick="resetApp()">← Analyze another product</button>
     <div class="disclaimer">
       <strong>For educational purposes only.</strong> Crown Decode™ is a learning tool, not a substitute for professional advice. Always cross-reference with a licensed cosmetologist before making decisions about your hair care routine.
@@ -521,6 +522,7 @@
   }
 
   let selectedProductType = '';
+  let lastResult = null;
 
   function selectProduct(btn, type) {
     document.querySelectorAll('.product-btn').forEach(b => b.classList.remove('selected'));
@@ -803,6 +805,7 @@
   }
 
   function renderResults(r) {
+    lastResult = r;
     document.getElementById('inputArea').style.display = 'none';
     document.getElementById('results').style.display = 'block';
 
@@ -918,6 +921,150 @@
         <div class="ms-april-label">MS. APRIL SAYS</div>
         <div class="ms-april-text">${f.msAprilSays || ''}</div>
       </div>`;
+  }
+
+  // Save My Results: draw a branded share card and share or download it
+  function cardWrap(ctx, text, maxWidth, maxLines) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    const lines = [];
+    let line = '';
+    for (const w of words) {
+      const trial = line ? line + ' ' + w : w;
+      if (ctx.measureText(trial).width <= maxWidth) { line = trial; }
+      else {
+        if (line) lines.push(line);
+        line = w;
+        if (lines.length === maxLines) break;
+      }
+    }
+    if (line && lines.length < maxLines) lines.push(line);
+    if (lines.length === maxLines && words.join(' ') !== lines.join(' ')) {
+      let last = lines[maxLines - 1];
+      while (ctx.measureText(last + '...').width > maxWidth && last.length > 1) last = last.slice(0, -1);
+      lines[maxLines - 1] = last + '...';
+    }
+    return lines;
+  }
+
+  function cardPill(ctx, cx, y, text, bg, fg, border) {
+    ctx.font = "700 30px 'PT Serif'";
+    const w = ctx.measureText(text).width + 56, h = 58, x = cx - w / 2;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, 29); else ctx.rect(x, y, w, h);
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = border; ctx.stroke();
+    ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, cx, y + h / 2 + 2);
+    ctx.textBaseline = 'alphabetic';
+    return y + h;
+  }
+
+  async function saveResults() {
+    if (!lastResult) return;
+    const btn = document.getElementById('saveResultsBtn');
+    btn.disabled = true;
+    const oldLabel = btn.textContent;
+    btn.textContent = 'Making your image...';
+    try {
+      await Promise.all([
+        document.fonts.load("700 70px 'Playfair Display'"),
+        document.fonts.load("600 44px 'Playfair Display'"),
+        document.fonts.load("32px 'PT Serif'"),
+        document.fonts.load("italic 31px 'PT Serif'"),
+        document.fonts.load("700 30px 'PT Serif'")
+      ]).catch(() => {});
+
+      const r = lastResult, f = r.final || {}, p1 = r.pass1 || {}, p3 = r.pass3 || {};
+      const W = 1080, H = 1350, cx = W / 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#F6F3EC'; ctx.fillRect(0, 0, W, H);
+      ctx.lineWidth = 3; ctx.strokeStyle = '#C19A69';
+      ctx.strokeRect(30, 30, W - 60, H - 60);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#800020';
+      ctx.font = "700 70px 'Playfair Display'";
+      ctx.fillText('Crown Decode™', cx, 150);
+      ctx.fillStyle = '#C19A69'; ctx.fillRect(cx - 44, 178, 88, 6);
+
+      let y = 240;
+      ctx.fillStyle = '#8a6a3f'; ctx.font = "700 26px 'PT Serif'";
+      ctx.fillText(String(selectedProductType || 'Hair Product').toUpperCase(), cx, y);
+      y += 46;
+
+      y = cardPill(ctx, cx, y,
+        f.putItBack ? 'PUT IT BACK' : 'WORTH A TRY',
+        f.putItBack ? '#fff5f5' : '#ebfbee',
+        f.putItBack ? '#c92a2a' : '#2f9e44',
+        f.putItBack ? '#ffc9c9' : '#b2f2bb') + 52;
+
+      ctx.fillStyle = '#241f1c'; ctx.font = "600 44px 'Playfair Display'";
+      for (const line of cardWrap(ctx, f.label || p1.headline || '', 880, 3)) {
+        ctx.fillText(line, cx, y); y += 56;
+      }
+      y += 26;
+
+      ctx.fillStyle = '#8a6a3f'; ctx.font = "700 24px 'PT Serif'";
+      ctx.fillText('TOP 5 INGREDIENTS', cx, y);
+      y += 44;
+      ctx.fillStyle = '#241f1c'; ctx.font = "32px 'PT Serif'";
+      (p1.top5 || []).slice(0, 5).forEach((ing, i) => {
+        const line = cardWrap(ctx, (i + 1) + '.  ' + ing, 880, 1)[0] || '';
+        ctx.fillText(line, cx, y); y += 46;
+      });
+      y += 14;
+
+      const flags = p3.redFlagCount || 0;
+      ctx.font = "700 30px 'PT Serif'";
+      ctx.fillStyle = flags === 0 ? '#2f9e44' : (flags >= 3 ? '#c92a2a' : '#e67700');
+      ctx.fillText(flags === 0 ? 'No major red flags' : 'Red flags found: ' + flags, cx, y);
+      y += 44;
+
+      ctx.font = "italic 31px 'PT Serif'";
+      const quote = cardWrap(ctx, f.msAprilSays || '', 800, 4);
+      const panelH = 86 + quote.length * 44;
+      const panelY = Math.min(y, 1160 - panelH);
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(90, panelY, 900, panelH, 14); else ctx.rect(90, panelY, 900, panelH);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#e9dfd0'; ctx.stroke();
+      ctx.fillStyle = '#C19A69'; ctx.fillRect(90, panelY, 8, panelH);
+      ctx.fillStyle = '#8a6a3f'; ctx.font = "700 22px 'PT Serif'";
+      ctx.fillText('MS. APRIL SAYS', cx, panelY + 48);
+      ctx.fillStyle = '#241f1c'; ctx.font = "italic 31px 'PT Serif'";
+      quote.forEach((line, i) => ctx.fillText(line, cx, panelY + 96 + i * 44));
+
+      ctx.fillStyle = '#800020'; ctx.fillRect(33, 1192, W - 66, H - 33 - 1192);
+      ctx.fillStyle = '#EFE6D9'; ctx.font = "700 38px 'PT Serif'";
+      ctx.fillText('decode.studiohme.com', cx, 1262);
+      ctx.font = "24px 'PT Serif'";
+      ctx.fillText("Free ingredient analysis by Ms. April of Studio HME", cx, 1300);
+
+      canvas.toBlob(async (blob) => {
+        btn.disabled = false; btn.textContent = oldLabel;
+        if (!blob) return;
+        const file = new File([blob], 'crown-decode-results.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: 'Crown Decode™', text: 'My Crown Decode™ results. Decode your own hair products free at decode.studiohme.com' });
+            track('result_saved', { method: 'share' });
+            return;
+          } catch (e) { if (e && e.name === 'AbortError') return; }
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'crown-decode-results.png';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        track('result_saved', { method: 'download' });
+      }, 'image/png');
+    } catch (err) {
+      btn.disabled = false; btn.textContent = oldLabel;
+      showError('Could not create the image. Try again.');
+    }
   }
 
   function resetApp() {
